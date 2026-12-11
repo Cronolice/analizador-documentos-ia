@@ -2,7 +2,8 @@ import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
 
-const API_BASE_URL = document.querySelector('meta[name="api-base-url"]')?.content.trim().replace(/\/+$/, "") ?? "";
+const configuredApiBaseUrl = document.querySelector('meta[name="api-base-url"]')?.content.trim().replace(/\/+$/, "") ?? "";
+const API_BASE_URL = ["localhost", "127.0.0.1"].includes(window.location.hostname) ? "" : configuredApiBaseUrl;
 const MAX_FILE_BYTES = 12 * 1024 * 1024;
 const MAX_TEXT_CHARACTERS = 80_000;
 

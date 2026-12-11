@@ -65,14 +65,22 @@ server.listen(PORT, "0.0.0.0", () => {
 
 function handleCors(request, response) {
   const origin = request.headers.origin;
+  const host = request.headers.host;
+  const forwardedProtocol = request.headers["x-forwarded-proto"];
+  const protocol = typeof forwardedProtocol === "string"
+    ? forwardedProtocol.split(",")[0].trim()
+    : "http";
+  const requestOrigin = host ? `${protocol}://${host}` : "";
+  const isSameOrigin = Boolean(origin && origin === requestOrigin);
+  const isConfiguredOrigin = Boolean(FRONTEND_ORIGIN && origin === FRONTEND_ORIGIN);
 
   if (request.method === "OPTIONS") {
-    if (!FRONTEND_ORIGIN || origin !== FRONTEND_ORIGIN) {
+    if (!isSameOrigin && !isConfiguredOrigin) {
       sendJson(response, 403, { error: "Origen no autorizado." });
       return true;
     }
 
-    response.setHeader("Access-Control-Allow-Origin", FRONTEND_ORIGIN);
+    response.setHeader("Access-Control-Allow-Origin", origin);
     response.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
     response.setHeader("Access-Control-Allow-Headers", "Content-Type");
     response.setHeader("Access-Control-Max-Age", "600");
@@ -82,12 +90,12 @@ function handleCors(request, response) {
     return true;
   }
 
-  if (FRONTEND_ORIGIN && origin) {
-    if (origin !== FRONTEND_ORIGIN) {
-      sendJson(response, 403, { error: "Origen no autorizado." });
-      return true;
-    }
-    response.setHeader("Access-Control-Allow-Origin", FRONTEND_ORIGIN);
+  if (origin && !isSameOrigin && !isConfiguredOrigin) {
+    sendJson(response, 403, { error: "Origen no autorizado." });
+    return true;
+  }
+  if (origin && !isSameOrigin) {
+    response.setHeader("Access-Control-Allow-Origin", origin);
     response.setHeader("Vary", "Origin");
   }
 
