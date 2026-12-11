@@ -8,6 +8,7 @@ const MAX_REQUEST_BYTES = 500 * 1024;
 const MAX_TEXT_CHARACTERS = 80_000;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-2.5-flash";
+const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN?.replace(/\/+$/, "");
 const PUBLIC_FILES = new Set(["index.html", "styles.css", "app.js"]);
 const CONTENT_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -18,6 +19,7 @@ const CONTENT_TYPES = {
 
 const server = http.createServer(async (request, response) => {
   setSecurityHeaders(response);
+  if (handleCors(request, response)) return;
 
   if (request.method === "GET") {
     serveStaticFile(request, response);
@@ -57,9 +59,40 @@ const server = http.createServer(async (request, response) => {
   }
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, "0.0.0.0", () => {
   console.log(`Clara está disponible en http://localhost:${PORT}`);
 });
+
+function handleCors(request, response) {
+  const origin = request.headers.origin;
+
+  if (request.method === "OPTIONS") {
+    if (!FRONTEND_ORIGIN || origin !== FRONTEND_ORIGIN) {
+      sendJson(response, 403, { error: "Origen no autorizado." });
+      return true;
+    }
+
+    response.setHeader("Access-Control-Allow-Origin", FRONTEND_ORIGIN);
+    response.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    response.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    response.setHeader("Access-Control-Max-Age", "600");
+    response.setHeader("Vary", "Origin");
+    response.writeHead(204);
+    response.end();
+    return true;
+  }
+
+  if (FRONTEND_ORIGIN && origin) {
+    if (origin !== FRONTEND_ORIGIN) {
+      sendJson(response, 403, { error: "Origen no autorizado." });
+      return true;
+    }
+    response.setHeader("Access-Control-Allow-Origin", FRONTEND_ORIGIN);
+    response.setHeader("Vary", "Origin");
+  }
+
+  return false;
+}
 
 function setSecurityHeaders(response) {
   response.setHeader("X-Content-Type-Options", "nosniff");

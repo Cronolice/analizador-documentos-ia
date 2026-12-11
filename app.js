@@ -2,6 +2,7 @@ import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
 
+const API_BASE_URL = document.querySelector('meta[name="api-base-url"]')?.content.trim().replace(/\/+$/, "") ?? "";
 const MAX_FILE_BYTES = 12 * 1024 * 1024;
 const MAX_TEXT_CHARACTERS = 80_000;
 
@@ -215,7 +216,7 @@ async function submitQuestion(event) {
 async function postJson(url, payload) {
   let response;
   try {
-    response = await fetch(url, {
+    response = await fetch(`${API_BASE_URL}${url}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

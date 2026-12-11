@@ -22,6 +22,17 @@ Aplicación web en español para extraer texto de archivos PDF y TXT, generar un
 
 La clave de API se configura únicamente en el servidor; nunca se incluye en el código del navegador. No publiques el archivo `.env`. Si Gemini devuelve un error 503 por saturación, el servidor intenta automáticamente el modelo de respaldo.
 
+## Publicar con GitHub Pages
+
+GitHub Pages solo publica la parte visual; no ejecuta `server.js`. Para usar la IA, publica el backend como un servicio web de Node.js (por ejemplo, en Render) y configura allí `GEMINI_API_KEY` como variable secreta.
+
+1. En Render, crea un **Web Service** desde este repositorio. Usa `npm install` como comando de compilación y `npm start` como comando de inicio.
+2. En las variables de entorno del servicio, añade `GEMINI_API_KEY` y `FRONTEND_ORIGIN`. Para `FRONTEND_ORIGIN`, usa solo el origen de GitHub Pages, por ejemplo `https://usuario.github.io` (sin `/nombre-del-repositorio`).
+3. Copia la URL pública del servicio, por ejemplo `https://mi-api.onrender.com`, y pégala en el atributo `content` de `<meta name="api-base-url">` en `index.html`.
+4. Publica esos cambios en GitHub. GitHub Pages servirá la interfaz y esta enviará sus solicitudes al backend.
+
+La URL del backend no es secreta; la clave de Gemini sí. No guardes la clave en `index.html`, `app.js` ni en GitHub Pages. Si el backend y la interfaz tienen dominios distintos, `FRONTEND_ORIGIN` debe coincidir exactamente con el origen de GitHub Pages.
+
 ## Uso
 
 1. Selecciona o arrastra un archivo PDF o TXT (máximo 12 MB).
