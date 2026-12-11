@@ -33,6 +33,8 @@ GitHub Pages solo publica la parte visual; no ejecuta `server.js`. Para usar la 
 
 La URL del backend no es secreta; la clave de Gemini sí. No guardes la clave en `index.html`, `app.js` ni en GitHub Pages. Si el backend y la interfaz tienen dominios distintos, `FRONTEND_ORIGIN` debe coincidir exactamente con el origen de GitHub Pages.
 
+En el plan gratuito de Render, el servicio se suspende tras 15 minutos sin actividad. La primera solicitud posterior puede tardar cerca de un minuto mientras el servidor vuelve a iniciarse.
+
 ## Uso
 
 1. Selecciona o arrastra un archivo PDF o TXT (máximo 12 MB).

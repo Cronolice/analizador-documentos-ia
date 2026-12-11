@@ -44,6 +44,9 @@ h1, h2, p { margin-top: 0; }
 .intro h1 span { color: var(--purple); }
 .intro p { color: #7d7e91; font-size: 14px; margin: 0; }
 
+.hosting-note { max-width: 760px; margin: -17px auto 22px; padding: 11px 14px; border: 1px solid #e8e6f4; border-radius: 9px; background: #fbfaff; color: #77798d; font-size: 11px; line-height: 1.55; }
+.hosting-note strong { color: #55556b; }
+
 .workspace { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap: 20px; align-items: start; }
 .left-column, .right-column { min-width: 0; }
 .right-column { display: grid; gap: 18px; }
