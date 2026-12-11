@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <meta name="description" content="Carga un documento para resumirlo, descubrir información clave y hacer preguntas sobre su contenido.">
+    <title>Clara — Analizador inteligente de documentos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Clara, inicio">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 3.5 18.8 12l8.7 4-8.7 3.3L16 28.5l-3.1-9.2L4 16l8.9-4L16 3.5Z" fill="currentColor"/>
+              <path d="m25.2 3 .9 2.8 2.9 1.1-2.9 1-.9 3-.9-3-2.9-1 2.9-1.1.9-2.8Z" fill="currentColor" opacity=".58"/>
+            </svg>
+          </span>
+          <span class="brand-name">clara<span>.</span></span>
+        </a>
+        <div class="topbar-note">
+          <span class="status-dot"></span>
+          Tu espacio de análisis
+        </div>
+      </header>
+
+      <main>
+        <section class="intro">
+          <div class="eyebrow"><span class="eyebrow-icon">✳</span> LEE MENOS. ENTIENDE MÁS.</div>
+          <h1>Todo lo importante,<br><span>en un solo lugar.</span></h1>
+          <p>Sube un documento y deja que Clara encuentre las ideas, datos y respuestas que necesitas.</p>
+        </section>
+
+        <section class="workspace" aria-label="Analizador de documentos">
+          <div class="left-column">
+            <section class="panel upload-panel" aria-labelledby="upload-title">
+              <div class="section-heading">
+                <div class="step-number">01</div>
+                <div>
+                  <h2 id="upload-title">Tu documento</h2>
+                  <p>Empieza con un archivo PDF o TXT.</p>
+                </div>
+              </div>
+
+              <label class="dropzone" id="dropzone" for="file-input" tabindex="0">
+                <input id="file-input" type="file" accept=".pdf,.txt,application/pdf,text/plain" hidden>
+                <span class="upload-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="dropzone-title">Arrastra tu archivo aquí</span>
+                <span class="dropzone-subtitle">o <span class="browse-link">explora tus archivos</span></span>
+                <span class="file-types"><span>PDF</span><span>TXT</span><span>Máximo 12 MB</span></span>
+              </label>
+
+              <div id="file-card" class="file-card" hidden>
+                <span class="file-icon" id="file-icon">PDF</span>
+                <div class="file-meta">
+                  <strong id="file-name"></strong>
+                  <span id="file-status" role="status">Preparando documento…</span>
+                </div>
+                <button id="remove-file" class="icon-button" type="button" aria-label="Quitar documento">×</button>
+              </div>
+              <p id="file-error" class="inline-error" role="alert" hidden></p>
+
+              <div class="document-preview">
+                <div class="preview-heading">
+                  <span>VISTA PREVIA DEL TEXTO</span>
+                  <span id="character-count">Sin documento</span>
+                </div>
+                <div id="preview-content" class="preview-content">
+                  <div class="preview-empty">
+                    <span class="preview-empty-icon" aria-hidden="true">⌁</span>
+                    <span>El texto extraído aparecerá aquí.</span>
+                  </div>
+                </div>
+              </div>
+
+              <button id="analyze-button" class="button button-primary analyze-button" type="button" disabled>
+                <span class="button-sparkle" aria-hidden="true">✳</span>
+                <span>Analizar documento</span>
+                <span class="button-arrow" aria-hidden="true">→</span>
+              </button>
+              <button id="clear-button" class="button button-text clear-button" type="button" hidden>Limpiar documento</button>
+            </section>
+
+            <aside class="privacy-note">
+              <span class="privacy-icon" aria-hidden="true">⌑</span>
+              <p><strong>Tu documento, bajo tu control.</strong><br>El archivo se procesa en tu navegador. Su texto solo se envía al servicio de IA al solicitar un análisis o una respuesta.</p>
+            </aside>
+          </div>
+
+          <div class="right-column">
+            <section class="panel results-panel" aria-labelledby="results-title">
+              <div class="section-heading results-heading">
+                <div class="step-number">02</div>
+                <div>
+                  <h2 id="results-title">Lo esencial</h2>
+                  <p>Un resumen claro, sin rodeos.</p>
+                </div>
+              </div>
+              <div id="analysis-state" class="results-empty" aria-live="polite">
+                <div class="empty-illustration" aria-hidden="true">
+                  <span class="paper paper-back"></span>
+                  <span class="paper paper-front"><i></i><i></i><i></i></span>
+                  <span class="sparkle sparkle-one">✳</span>
+                  <span class="sparkle sparkle-two">✦</span>
+                </div>
+                <strong>Tu resumen te espera</strong>
+                <span>Sube un documento y pulsa<br>“Analizar documento”.</span>
+              </div>
+              <div id="analysis-loading" class="loading-state" hidden aria-live="polite">
+                <span class="spinner"></span>
+                <strong>Buscando lo importante…</strong>
+                <span>Puede tardar unos segundos.</span>
+              </div>
+              <div id="analysis-error" class="result-error" role="alert" hidden></div>
+              <div id="analysis-results" class="analysis-results" hidden>
+                <div class="summary-block">
+                  <span class="result-label"><span class="label-dot purple"></span>RESUMEN</span>
+                  <p id="summary-text"></p>
+                </div>
+                <div class="ideas-block">
+                  <span class="result-label"><span class="label-dot mint"></span>IDEAS PRINCIPALES</span>
+                  <ul id="ideas-list"></ul>
+                </div>
+                <div class="keywords-block">
+                  <span class="result-label"><span class="label-dot yellow"></span>PALABRAS CLAVE</span>
+                  <div id="keywords-list" class="keyword-list"></div>
+                </div>
+                <div class="facts-block">
+                  <span class="result-label"><span class="label-dot coral"></span>DATOS RELEVANTES</span>
+                  <ul id="facts-list" class="facts-list"></ul>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel questions-panel" aria-labelledby="questions-title">
+              <div class="section-heading">
+                <div class="step-number">03</div>
+                <div>
+                  <h2 id="questions-title">Pregúntale al documento</h2>
+                  <p>Respuestas basadas en el contenido que subiste.</p>
+                </div>
+              </div>
+              <form id="question-form" class="question-form">
+                <label for="question-input" class="visually-hidden">Tu pregunta sobre el documento</label>
+                <input id="question-input" type="text" maxlength="1000" placeholder="¿Qué te gustaría saber?" autocomplete="off" disabled>
+                <button id="question-button" class="send-button" type="submit" disabled aria-label="Enviar pregunta">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </form>
+              <div id="question-error" class="inline-error question-error" role="alert" hidden></div>
+              <div id="answer-box" class="answer-box" hidden aria-live="polite">
+                <div class="answer-heading"><span class="answer-mark">✳</span><span>RESPUESTA</span></div>
+                <p id="answer-text"></p>
+                <div id="evidence-container" class="evidence-container" hidden>
+                  <span class="evidence-title">En el documento</span>
+                  <ul id="evidence-list"></ul>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+        <p class="disclaimer">Las respuestas de IA pueden contener errores. Verifica los datos importantes en el documento original.</p>
+      </main>
+      <footer class="footer"><span>clara<span class="footer-dot">.</span></span><span>Una forma más clara de leer.</span></footer>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

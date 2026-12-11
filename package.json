@@ -1,0 +1,12 @@
+{
+  "name": "clara-analizador-documentos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Analizador inteligente de documentos PDF y TXT.",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js"
+  }
+}
