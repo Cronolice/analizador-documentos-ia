@@ -22,18 +22,52 @@ Aplicación web en español para extraer texto de archivos PDF y TXT, generar un
 
 La clave de API se configura únicamente en el servidor; nunca se incluye en el código del navegador. No publiques el archivo `.env`. Si Gemini devuelve un error 503 por saturación, el servidor intenta automáticamente el modelo de respaldo. Si el servicio sigue ocupado, la interfaz muestra un aviso en español y recomienda volver a intentarlo más tarde.
 
-## Publicar con GitHub Pages
+## Despliegue público con GitHub Pages y Render
 
-GitHub Pages solo publica la parte visual; no ejecuta `server.js`. Para usar la IA, publica el backend como un servicio web de Node.js (por ejemplo, en Render) y configura allí `GEMINI_API_KEY` como variable secreta.
+GitHub Pages publica la interfaz, pero no ejecuta `server.js`. Render ejecuta el servidor Node.js y se comunica con Gemini. Ambos se necesitan para que el analizador funcione en Internet.
 
-1. En Render, crea un **Web Service** desde este repositorio. Usa `npm install` como comando de compilación y `npm start` como comando de inicio.
-2. En las variables de entorno del servicio, añade `GEMINI_API_KEY` y `FRONTEND_ORIGIN`. Para `FRONTEND_ORIGIN`, usa solo el origen de GitHub Pages, por ejemplo `https://usuario.github.io` (sin `/nombre-del-repositorio`).
-3. Copia la URL pública del servicio, por ejemplo `https://mi-api.onrender.com`, y pégala en el atributo `content` de `<meta name="api-base-url">` en `index.html`.
-4. Publica esos cambios en GitHub. GitHub Pages servirá la interfaz y esta enviará sus solicitudes al backend.
+### 1. Publica el proyecto en GitHub
 
-La URL del backend no es secreta; la clave de Gemini sí. No guardes la clave en `index.html`, `app.js` ni en GitHub Pages. Si el backend y la interfaz tienen dominios distintos, `FRONTEND_ORIGIN` debe coincidir exactamente con el origen de GitHub Pages.
+Sube los archivos de la aplicación a la rama `main`. No subas `.env`; el archivo está excluido por `.gitignore`. Puedes subir `.env.example`, que solo contiene nombres de configuración y valores de ejemplo.
 
-En el plan gratuito de Render, el servicio se suspende tras 15 minutos sin actividad. La primera solicitud posterior puede tardar cerca de un minuto mientras el servidor vuelve a iniciarse.
+### 2. Crea el servicio del servidor en Render
+
+1. En Render, selecciona **New + > Web Service** e importa el repositorio de GitHub.
+2. Selecciona la rama `main`. Si los archivos están en la raíz del repositorio, deja **Root Directory** vacío.
+3. Configura **Build Command** como `npm install` y **Start Command** como `npm start`.
+4. En **Environment**, añade:
+
+   | Variable | Valor |
+   | --- | --- |
+   | `GEMINI_API_KEY` | Tu clave de Gemini. Añádela como variable privada de Render; no la publiques en GitHub. |
+   | `FRONTEND_ORIGIN` | El origen de GitHub Pages, por ejemplo `https://usuario.github.io`, sin la ruta del repositorio ni una barra final. |
+
+   `PORT` lo asigna Render automáticamente. `GEMINI_MODEL` y `GEMINI_FALLBACK_MODEL` son opcionales; el servidor tiene valores predeterminados.
+5. Guarda y espera a que el servicio muestre **Live**. Copia su URL pública, por ejemplo `https://mi-api.onrender.com`.
+
+### 3. Conecta la página con el servidor
+
+En `index.html`, configura la URL de Render en el atributo `content` de `meta name="api-base-url"`:
+
+```html
+<meta name="api-base-url" content="https://mi-api.onrender.com">
+```
+
+No agregues una barra al final. Esta URL no es secreta. Guarda el cambio y súbelo a GitHub; Render y GitHub Pages volverán a desplegar el proyecto.
+
+### 4. Activa GitHub Pages
+
+En el repositorio, abre **Settings > Pages**. En **Build and deployment**, elige **Deploy from a branch**, selecciona `main` y la carpeta `/(root)`, y guarda. Cuando termine la publicación, abre la URL que muestra GitHub, normalmente `https://usuario.github.io/nombre-del-repositorio/`.
+
+Prueba la aplicación desde esa dirección: carga un PDF o TXT y pulsa **Analizar documento**. `FRONTEND_ORIGIN` debe coincidir con el origen del sitio exactamente; en un sitio de proyecto, es `https://usuario.github.io`, no incluye `/nombre-del-repositorio`.
+
+### Problemas habituales al publicar
+
+- **`.env not found` en los logs de Render:** es normal. En producción, Render toma la clave de sus variables de entorno; no necesita el archivo `.env`.
+- **Error de origen o CORS:** revisa que `FRONTEND_ORIGIN` sea exactamente el origen del sitio (protocolo y dominio, sin ruta ni barra final).
+- **El servicio no inicia:** confirma que el comando de inicio sea `npm start`, no `npm install`.
+- **Primera solicitud lenta:** el servicio gratuito de Render se suspende después de 15 minutos sin actividad. Al volver a recibir una solicitud puede tardar cerca de un minuto en iniciar.
+- **Gemini muestra saturación:** puede estar ocupado por alta demanda. El servidor intenta el modelo alternativo; si sigue sin estar disponible, la página muestra un aviso para volver a intentar más tarde.
 
 ## Uso
 
