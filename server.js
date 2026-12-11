@@ -200,8 +200,11 @@ async function requestAi({ systemInstruction, prompt }) {
     const result = await response.json().catch(() => null);
     if (!response.ok) {
       const details = typeof result?.error?.message === "string" ? result.error.message : "El servicio de IA rechazó la solicitud.";
-      const error = new Error(`Error del servicio de IA: ${details}`);
-      error.statusCode = response.status === 429 ? 429 : 502;
+      const message = response.status === 503
+        ? "Gemini está temporalmente saturado. A veces ocurre cuando hay mucha demanda. Espera un momento y vuelve a intentarlo."
+        : `Error del servicio de IA: ${details}`;
+      const error = new Error(message);
+      error.statusCode = response.status === 429 || response.status === 503 ? response.status : 502;
       throw error;
     }
 

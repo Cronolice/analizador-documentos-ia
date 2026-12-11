@@ -20,7 +20,7 @@ Aplicación web en español para extraer texto de archivos PDF y TXT, generar un
 
 4. Abre <http://localhost:3000>.
 
-La clave de API se configura únicamente en el servidor; nunca se incluye en el código del navegador. No publiques el archivo `.env`. Si Gemini devuelve un error 503 por saturación, el servidor intenta automáticamente el modelo de respaldo.
+La clave de API se configura únicamente en el servidor; nunca se incluye en el código del navegador. No publiques el archivo `.env`. Si Gemini devuelve un error 503 por saturación, el servidor intenta automáticamente el modelo de respaldo. Si el servicio sigue ocupado, la interfaz muestra un aviso en español y recomienda volver a intentarlo más tarde.
 
 ## Publicar con GitHub Pages
 
